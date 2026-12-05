@@ -1,0 +1,243 @@
+# What HealthKit's headers can't say about each type HealthPane reads.
+#
+# `generate-health-catalogue.swift` reads every quantity and category type from the SDK's
+# HKTypeIdentifiers.h (its unit, how it adds up, the iOS version that added it) and merges this table in.
+# It stops with an error if a type in the header has no line here, or a line here names a type the
+# header doesn't have, so a new SDK can't silently add or drop a type.
+#
+# One line per type:   identifier | category | title [| option=value ...]
+#   category   one of HealthCategory's cases
+#   title      the English name the Health app uses (from HealthKit's own Localizable-*.loctable strings)
+#   options    aggregation=duration|occurrences|sleep|workout   for category types and the other kinds (required there)
+#              unit=...      the unit values are stored in, when it isn't the header's
+#              kind=...      for types that are neither quantity nor category types
+#              name=...      the wire name, when it isn't the identifier without its prefix
+# Or, to leave a type out of the catalogue:   identifier | exclude: why
+#
+# Lines are grouped like the Health app; the catalogue's order comes from HealthCategory, then the title.
+
+# Activity
+HKQuantityTypeIdentifierActiveEnergyBurned | activity | Active Energy
+HKQuantityTypeIdentifierAppleExerciseTime | activity | Exercise Minutes
+HKQuantityTypeIdentifierAppleMoveTime | activity | Move Minutes
+HKQuantityTypeIdentifierAppleStandTime | activity | Stand Minutes
+HKCategoryTypeIdentifierAppleStandHour | activity | Stand Hours | aggregation=occurrences
+HKQuantityTypeIdentifierBasalEnergyBurned | activity | Resting Energy
+HKQuantityTypeIdentifierCrossCountrySkiingSpeed | activity | Cross Country Skiing Speed
+HKQuantityTypeIdentifierCyclingCadence | activity | Cycling Cadence
+HKQuantityTypeIdentifierCyclingFunctionalThresholdPower | activity | Cycling Functional Threshold Power
+HKQuantityTypeIdentifierCyclingPower | activity | Cycling Power
+HKQuantityTypeIdentifierCyclingSpeed | activity | Cycling Speed
+HKQuantityTypeIdentifierDistanceCrossCountrySkiing | activity | Cross Country Skiing Distance
+HKQuantityTypeIdentifierDistanceCycling | activity | Cycling Distance
+HKQuantityTypeIdentifierDistanceDownhillSnowSports | activity | Downhill Snow Sports Distance
+HKQuantityTypeIdentifierDistancePaddleSports | activity | Paddle Sports Distance
+HKQuantityTypeIdentifierDistanceRowing | activity | Rowing Distance
+HKQuantityTypeIdentifierDistanceSkatingSports | activity | Skating Sports Distance
+HKQuantityTypeIdentifierDistanceSwimming | activity | Swimming Distance
+HKQuantityTypeIdentifierDistanceWalkingRunning | activity | Walking + Running Distance
+HKQuantityTypeIdentifierDistanceWheelchair | activity | Wheelchair Distance
+HKQuantityTypeIdentifierEstimatedWorkoutEffortScore | activity | Estimated Workout Effort Score
+HKQuantityTypeIdentifierFlightsClimbed | activity | Flights Climbed
+HKQuantityTypeIdentifierNikeFuel | exclude: Nike's retired FuelBand score; nothing records it now, and whether apps may still ask to read it is undocumented, so it isn't worth the risk of the authorization exception
+HKQuantityTypeIdentifierPaddleSportsSpeed | activity | Paddle Sports Speed
+HKQuantityTypeIdentifierPhysicalEffort | activity | Physical Effort
+HKQuantityTypeIdentifierPushCount | activity | Pushes
+HKQuantityTypeIdentifierRowingSpeed | activity | Rowing Speed
+HKQuantityTypeIdentifierRunningGroundContactTime | activity | Ground Contact Time
+HKQuantityTypeIdentifierRunningPower | activity | Running Power
+HKQuantityTypeIdentifierRunningSpeed | activity | Running Speed
+HKQuantityTypeIdentifierRunningStrideLength | activity | Running Stride Length
+HKQuantityTypeIdentifierRunningVerticalOscillation | activity | Vertical Oscillation
+HKQuantityTypeIdentifierStepCount | activity | Steps
+HKQuantityTypeIdentifierSwimmingStrokeCount | activity | Swimming Strokes
+HKQuantityTypeIdentifierWorkoutEffortScore | activity | Workout Effort Score
+HKWorkoutTypeIdentifier | activity | Workouts | kind=workout | unit=min | aggregation=workout
+# A route's value is its number of locations; routes are shown with their workout, never added up.
+HKWorkoutRouteTypeIdentifier | activity | Workout Routes | kind=workoutRoute | unit=count | aggregation=occurrences
+
+# Body Measurements
+HKQuantityTypeIdentifierAppleSleepingWristTemperature | bodyMeasurements | Wrist Temperature
+HKQuantityTypeIdentifierBasalBodyTemperature | bodyMeasurements | Basal Body Temperature
+HKQuantityTypeIdentifierBodyFatPercentage | bodyMeasurements | Body Fat Percentage
+HKQuantityTypeIdentifierBodyMass | bodyMeasurements | Weight
+HKQuantityTypeIdentifierBodyMassIndex | bodyMeasurements | Body Mass Index
+HKQuantityTypeIdentifierHeight | bodyMeasurements | Height
+HKQuantityTypeIdentifierLeanBodyMass | bodyMeasurements | Lean Body Mass
+HKQuantityTypeIdentifierWaistCircumference | bodyMeasurements | Waist Circumference
+
+# Cycle Tracking
+HKCategoryTypeIdentifierBleedingAfterMenopause | cycleTracking | Bleeding After Menopause | aggregation=occurrences
+HKCategoryTypeIdentifierBleedingAfterPregnancy | cycleTracking | Bleeding After Pregnancy | aggregation=occurrences
+HKCategoryTypeIdentifierBleedingDuringPregnancy | cycleTracking | Bleeding During Pregnancy | aggregation=occurrences
+HKCategoryTypeIdentifierCervicalMucusQuality | cycleTracking | Cervical Mucus Quality | aggregation=occurrences
+HKCategoryTypeIdentifierContraceptive | cycleTracking | Contraceptives | aggregation=occurrences
+HKCategoryTypeIdentifierInfrequentMenstrualCycles | cycleTracking | Infrequent Periods | aggregation=occurrences
+HKCategoryTypeIdentifierIntermenstrualBleeding | cycleTracking | Spotting | aggregation=occurrences
+HKCategoryTypeIdentifierIrregularMenstrualCycles | cycleTracking | Irregular Cycles | aggregation=occurrences
+HKCategoryTypeIdentifierLactation | cycleTracking | Lactation | aggregation=occurrences
+HKCategoryTypeIdentifierMenopausalState | cycleTracking | Menopause Stages | aggregation=occurrences
+HKCategoryTypeIdentifierMenstrualFlow | cycleTracking | Menstruation | aggregation=occurrences
+HKCategoryTypeIdentifierOvulationTestResult | cycleTracking | Ovulation Test Result | aggregation=occurrences
+HKCategoryTypeIdentifierPersistentIntermenstrualBleeding | cycleTracking | Persistent Spotting | aggregation=occurrences
+HKCategoryTypeIdentifierPregnancy | cycleTracking | Pregnancy | aggregation=occurrences
+HKCategoryTypeIdentifierPregnancyTestResult | cycleTracking | Pregnancy Test Result | aggregation=occurrences
+HKCategoryTypeIdentifierProgesteroneTestResult | cycleTracking | Progesterone Test Result | aggregation=occurrences
+HKCategoryTypeIdentifierProlongedMenstrualPeriods | cycleTracking | Prolonged Periods | aggregation=occurrences
+HKCategoryTypeIdentifierSexualActivity | cycleTracking | Sexual Activity | aggregation=occurrences
+
+# Hearing
+HKQuantityTypeIdentifierEnvironmentalAudioExposure | hearing | Environmental Sound Levels
+HKCategoryTypeIdentifierEnvironmentalAudioExposureEvent | hearing | Noise Notifications | aggregation=occurrences
+HKQuantityTypeIdentifierEnvironmentalSoundReduction | hearing | Environmental Sound Reduction
+HKQuantityTypeIdentifierHeadphoneAudioExposure | hearing | Headphone Audio Levels
+HKCategoryTypeIdentifierHeadphoneAudioExposureEvent | hearing | Headphone Notifications | aggregation=occurrences
+HKCategoryTypeIdentifierAudioExposureEvent | exclude: deprecated since iOS 14 and replaced by environmentalAudioExposureEvent, which is read instead
+
+# Heart
+HKQuantityTypeIdentifierAtrialFibrillationBurden | heart | AFib History
+HKQuantityTypeIdentifierHeartRate | heart | Heart Rate | unit=count/min
+HKQuantityTypeIdentifierHeartRateRecoveryOneMinute | heart | Cardio Recovery
+HKQuantityTypeIdentifierHeartRateVariabilityRMSSD | heart | Recovery HRV
+HKQuantityTypeIdentifierHeartRateVariabilitySDNN | heart | Heart Rate Variability
+HKCategoryTypeIdentifierHighHeartRateEvent | heart | High Heart Rate Notifications | aggregation=occurrences
+HKCategoryTypeIdentifierHypertensionEvent | heart | Hypertension Notifications | aggregation=occurrences
+HKCategoryTypeIdentifierIrregularHeartRhythmEvent | heart | Irregular Rhythm Notifications | aggregation=occurrences
+HKCategoryTypeIdentifierLowCardioFitnessEvent | heart | Cardio Fitness Notifications | aggregation=occurrences
+HKCategoryTypeIdentifierLowHeartRateEvent | heart | Low Heart Rate Notifications | aggregation=occurrences
+HKQuantityTypeIdentifierRestingHeartRate | heart | Resting Heart Rate
+HKQuantityTypeIdentifierVO2Max | heart | Cardio Fitness
+HKQuantityTypeIdentifierWalkingHeartRateAverage | heart | Walking Heart Rate Average
+
+# Medications
+HKMedicationDoseEventTypeIdentifierMedicationDoseEvent | medications | Medication Doses | kind=medicationDose | aggregation=occurrences
+HKDataTypeIdentifierUserAnnotatedMedicationConcept | medications | Medications | kind=medication | aggregation=occurrences | name=medication
+
+# Mental Wellbeing
+HKCategoryTypeIdentifierMindfulSession | mentalWellbeing | Mindful Minutes | aggregation=duration
+HKQuantityTypeIdentifierTimeInDaylight | mentalWellbeing | Time In Daylight
+
+# Mobility
+HKQuantityTypeIdentifierAppleWalkingSteadiness | mobility | Walking Steadiness
+HKCategoryTypeIdentifierAppleWalkingSteadinessEvent | mobility | Walking Steadiness Notifications | aggregation=occurrences
+HKQuantityTypeIdentifierSixMinuteWalkTestDistance | mobility | Six-Minute Walk
+HKQuantityTypeIdentifierStairAscentSpeed | mobility | Stair Speed: Up
+HKQuantityTypeIdentifierStairDescentSpeed | mobility | Stair Speed: Down
+HKQuantityTypeIdentifierWalkingAsymmetryPercentage | mobility | Walking Asymmetry
+HKQuantityTypeIdentifierWalkingDoubleSupportPercentage | mobility | Double Support Time
+HKQuantityTypeIdentifierWalkingSpeed | mobility | Walking Speed
+HKQuantityTypeIdentifierWalkingStepLength | mobility | Walking Step Length
+
+# Nutrition
+HKQuantityTypeIdentifierDietaryBiotin | nutrition | Biotin
+HKQuantityTypeIdentifierDietaryCaffeine | nutrition | Caffeine
+HKQuantityTypeIdentifierDietaryCalcium | nutrition | Calcium
+HKQuantityTypeIdentifierDietaryCarbohydrates | nutrition | Carbohydrates
+HKQuantityTypeIdentifierDietaryChloride | nutrition | Chloride
+HKQuantityTypeIdentifierDietaryCholesterol | nutrition | Dietary Cholesterol
+HKQuantityTypeIdentifierDietaryChromium | nutrition | Chromium
+HKQuantityTypeIdentifierDietaryCopper | nutrition | Copper
+HKQuantityTypeIdentifierDietaryEnergyConsumed | nutrition | Dietary Energy
+HKQuantityTypeIdentifierDietaryFatMonounsaturated | nutrition | Monounsaturated Fat
+HKQuantityTypeIdentifierDietaryFatPolyunsaturated | nutrition | Polyunsaturated Fat
+HKQuantityTypeIdentifierDietaryFatSaturated | nutrition | Saturated Fat
+HKQuantityTypeIdentifierDietaryFatTotal | nutrition | Total Fat
+HKQuantityTypeIdentifierDietaryFiber | nutrition | Fiber
+HKQuantityTypeIdentifierDietaryFolate | nutrition | Folate
+HKQuantityTypeIdentifierDietaryIodine | nutrition | Iodine
+HKQuantityTypeIdentifierDietaryIron | nutrition | Iron
+HKQuantityTypeIdentifierDietaryMagnesium | nutrition | Magnesium
+HKQuantityTypeIdentifierDietaryManganese | nutrition | Manganese
+HKQuantityTypeIdentifierDietaryMolybdenum | nutrition | Molybdenum
+HKQuantityTypeIdentifierDietaryNiacin | nutrition | Niacin
+HKQuantityTypeIdentifierDietaryPantothenicAcid | nutrition | Pantothenic Acid
+HKQuantityTypeIdentifierDietaryPhosphorus | nutrition | Phosphorus
+HKQuantityTypeIdentifierDietaryPotassium | nutrition | Potassium
+HKQuantityTypeIdentifierDietaryProtein | nutrition | Protein
+HKQuantityTypeIdentifierDietaryRiboflavin | nutrition | Riboflavin
+HKQuantityTypeIdentifierDietarySelenium | nutrition | Selenium
+HKQuantityTypeIdentifierDietarySodium | nutrition | Sodium
+HKQuantityTypeIdentifierDietarySugar | nutrition | Dietary Sugar
+HKQuantityTypeIdentifierDietaryThiamin | nutrition | Thiamin
+HKQuantityTypeIdentifierDietaryVitaminA | nutrition | Vitamin A
+HKQuantityTypeIdentifierDietaryVitaminB12 | nutrition | Vitamin B12
+HKQuantityTypeIdentifierDietaryVitaminB6 | nutrition | Vitamin B6
+HKQuantityTypeIdentifierDietaryVitaminC | nutrition | Vitamin C
+HKQuantityTypeIdentifierDietaryVitaminD | nutrition | Vitamin D
+HKQuantityTypeIdentifierDietaryVitaminE | nutrition | Vitamin E
+HKQuantityTypeIdentifierDietaryVitaminK | nutrition | Vitamin K
+HKQuantityTypeIdentifierDietaryWater | nutrition | Water
+HKQuantityTypeIdentifierDietaryZinc | nutrition | Zinc
+
+# Respiratory
+HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances | respiratory | Breathing Disturbances
+HKQuantityTypeIdentifierForcedExpiratoryVolume1 | respiratory | Forced Expiratory Volume, 1 sec
+HKQuantityTypeIdentifierForcedVitalCapacity | respiratory | Forced Vital Capacity
+HKQuantityTypeIdentifierInhalerUsage | respiratory | Inhaler Usage
+HKQuantityTypeIdentifierOxygenSaturation | respiratory | Blood Oxygen
+HKQuantityTypeIdentifierPeakExpiratoryFlowRate | respiratory | Peak Expiratory Flow Rate
+HKQuantityTypeIdentifierRespiratoryRate | respiratory | Respiratory Rate | unit=count/min
+HKCategoryTypeIdentifierSleepApneaEvent | respiratory | Sleep Apnea Notifications | aggregation=occurrences
+
+# Sleep
+HKCategoryTypeIdentifierSleepAnalysis | sleep | Sleep | aggregation=sleep
+
+# Symptoms: counted by how many times they were logged, since many are logged as a moment rather than a span.
+HKCategoryTypeIdentifierAbdominalCramps | symptoms | Abdominal Cramps | aggregation=occurrences
+HKCategoryTypeIdentifierAcne | symptoms | Acne | aggregation=occurrences
+HKCategoryTypeIdentifierAppetiteChanges | symptoms | Appetite Changes | aggregation=occurrences
+HKCategoryTypeIdentifierBladderIncontinence | symptoms | Bladder Incontinence | aggregation=occurrences
+HKCategoryTypeIdentifierBloating | symptoms | Bloating | aggregation=occurrences
+HKCategoryTypeIdentifierBreastPain | symptoms | Breast Pain | aggregation=occurrences
+HKCategoryTypeIdentifierChestTightnessOrPain | symptoms | Chest Tightness or Pain | aggregation=occurrences
+HKCategoryTypeIdentifierChills | symptoms | Chills | aggregation=occurrences
+HKCategoryTypeIdentifierConstipation | symptoms | Constipation | aggregation=occurrences
+HKCategoryTypeIdentifierCoughing | symptoms | Coughing | aggregation=occurrences
+HKCategoryTypeIdentifierDiarrhea | symptoms | Diarrhea | aggregation=occurrences
+HKCategoryTypeIdentifierDizziness | symptoms | Dizziness | aggregation=occurrences
+HKCategoryTypeIdentifierDrySkin | symptoms | Dry Skin | aggregation=occurrences
+HKCategoryTypeIdentifierFainting | symptoms | Fainting | aggregation=occurrences
+HKCategoryTypeIdentifierFatigue | symptoms | Fatigue | aggregation=occurrences
+HKCategoryTypeIdentifierFever | symptoms | Fever | aggregation=occurrences
+HKCategoryTypeIdentifierGeneralizedBodyAche | symptoms | Body and Muscle Ache | aggregation=occurrences
+HKCategoryTypeIdentifierHairLoss | symptoms | Hair Loss | aggregation=occurrences
+HKCategoryTypeIdentifierHeadache | symptoms | Headache | aggregation=occurrences
+HKCategoryTypeIdentifierHeartburn | symptoms | Heartburn | aggregation=occurrences
+HKCategoryTypeIdentifierHotFlashes | symptoms | Hot Flashes | aggregation=occurrences
+HKCategoryTypeIdentifierLossOfSmell | symptoms | Loss of Smell | aggregation=occurrences
+HKCategoryTypeIdentifierLossOfTaste | symptoms | Loss of Taste | aggregation=occurrences
+HKCategoryTypeIdentifierLowerBackPain | symptoms | Lower Back Pain | aggregation=occurrences
+HKCategoryTypeIdentifierMemoryLapse | symptoms | Memory Lapse | aggregation=occurrences
+HKCategoryTypeIdentifierMoodChanges | symptoms | Mood Changes | aggregation=occurrences
+HKCategoryTypeIdentifierNausea | symptoms | Nausea | aggregation=occurrences
+HKCategoryTypeIdentifierNightSweats | symptoms | Night Sweats | aggregation=occurrences
+HKCategoryTypeIdentifierPelvicPain | symptoms | Pelvic Pain | aggregation=occurrences
+HKCategoryTypeIdentifierRapidPoundingOrFlutteringHeartbeat | symptoms | Rapid, Pounding, or Fluttering Heartbeat | aggregation=occurrences
+HKCategoryTypeIdentifierRunnyNose | symptoms | Runny Nose | aggregation=occurrences
+HKCategoryTypeIdentifierShortnessOfBreath | symptoms | Shortness of Breath | aggregation=occurrences
+HKCategoryTypeIdentifierSinusCongestion | symptoms | Congestion | aggregation=occurrences
+HKCategoryTypeIdentifierSkippedHeartbeat | symptoms | Skipped Heartbeat | aggregation=occurrences
+HKCategoryTypeIdentifierSleepChanges | symptoms | Sleep Changes | aggregation=occurrences
+HKCategoryTypeIdentifierSoreThroat | symptoms | Sore Throat | aggregation=occurrences
+HKCategoryTypeIdentifierVaginalDryness | symptoms | Vaginal Dryness | aggregation=occurrences
+HKCategoryTypeIdentifierVomiting | symptoms | Vomiting | aggregation=occurrences
+HKCategoryTypeIdentifierWheezing | symptoms | Wheezing | aggregation=occurrences
+
+# Vitals
+HKQuantityTypeIdentifierBloodGlucose | vitals | Blood Glucose
+HKQuantityTypeIdentifierBloodPressureDiastolic | vitals | Diastolic Blood Pressure
+HKQuantityTypeIdentifierBloodPressureSystolic | vitals | Systolic Blood Pressure
+HKQuantityTypeIdentifierBodyTemperature | vitals | Body Temperature
+
+# Other Data
+HKQuantityTypeIdentifierBloodAlcoholContent | other | Blood Alcohol Content
+HKQuantityTypeIdentifierElectrodermalActivity | other | Electrodermal Activity
+HKCategoryTypeIdentifierHandwashingEvent | other | Handwashing | aggregation=occurrences
+HKQuantityTypeIdentifierInsulinDelivery | other | Insulin Delivery
+HKQuantityTypeIdentifierNumberOfAlcoholicBeverages | other | Alcohol Consumption
+HKQuantityTypeIdentifierNumberOfTimesFallen | other | Number of Times Fallen
+HKQuantityTypeIdentifierPeripheralPerfusionIndex | other | Peripheral Perfusion Index
+HKCategoryTypeIdentifierToothbrushingEvent | other | Toothbrushing | aggregation=occurrences
+HKQuantityTypeIdentifierUnderwaterDepth | other | Underwater Depth
+HKQuantityTypeIdentifierUVExposure | other | UV Index
+HKQuantityTypeIdentifierWaterTemperature | other | Water Temperature

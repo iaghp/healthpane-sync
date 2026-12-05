@@ -1,0 +1,34 @@
+# The relay behind Caddy, which gets and renews an HTTPS certificate automatically.
+# See docs/self-hosting.md. Start with: docker compose up -d
+services:
+  relay:
+    build:
+      context: ..
+      dockerfile: Relay/Dockerfile
+    environment:
+      RELAY_SETUP_TOKEN: ${RELAY_SETUP_TOKEN:?Set RELAY_SETUP_TOKEN in .env}
+      # Optional: an Apple push key, so a Mac can wake the iPhone. See "Waking the iPhone" in docs/self-hosting.md.
+      # The key goes in Relay/secrets/ (ignored by git); in .env, RELAY_APNS_KEY_FILE=/run/secrets/<its file name>.
+      RELAY_APNS_KEY_FILE: ${RELAY_APNS_KEY_FILE:-}
+      RELAY_APNS_KEY_ID: ${RELAY_APNS_KEY_ID:-}
+      RELAY_APNS_TEAM_ID: ${RELAY_APNS_TEAM_ID:-}
+      RELAY_APNS_TOPIC: ${RELAY_APNS_TOPIC:-}
+    volumes:
+      - relay-data:/data
+      # Read-only, and never in the image. Docker creates the folder if it doesn't exist; empty is fine.
+      - ./secrets:/run/secrets:ro
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    command: caddy reverse-proxy --from ${RELAY_DOMAIN:?Set RELAY_DOMAIN in .env} --to relay:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    restart: unless-stopped
+
+volumes:
+  relay-data:
+  caddy-data:

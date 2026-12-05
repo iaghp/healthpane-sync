@@ -1,0 +1,18 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "healthpane-relay",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	// One object per dataset, each with its own SQLite database.
+	"durable_objects": { "bindings": [{ "name": "RELAY", "class_name": "Relay" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Relay"] }],
+	"vars": {
+		// Envelopes not every Mac has acknowledged are deleted after this many days.
+		"RETENTION_DAYS": "30",
+		// A Mac that hasn't asked the relay anything for this many days stops holding envelopes back, while another is in use.
+		"ABSENCE_DAYS": "14",
+		// The most one dataset's waiting envelopes may take. Past it, uploads are refused and stay on the iPhone.
+		"MAX_DATASET_BYTES": "20000000"
+	}
+	// The setup token is a secret, never a var: `npx wrangler secret put SETUP_TOKEN`.
+}

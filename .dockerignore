@@ -1,0 +1,8 @@
+**/.build
+**/.swiftpm
+.git
+# Secrets stay out of the build: compose reads .env itself, and the relay gets
+# the push key from a read-only mount at run time.
+**/.env
+Relay/secrets
+**/*.p8

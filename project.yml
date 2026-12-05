@@ -1,0 +1,213 @@
+# The source of truth for HealthPane.xcodeproj: edit this, then run `xcodegen generate`.
+# The generated project is checked in so the apps open in Xcode without installing XcodeGen.
+name: HealthPane
+
+options:
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+packages:
+  HealthPaneKit:
+    path: HealthPaneKit
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    # What every bundle ID, the iCloud container and the background task IDs start with. Set your own.
+    BUNDLE_ID_PREFIX: com.example
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: NO
+
+# HealthPaneReceiver (Apps/Receiver + Apps/MacShared) is the Mac app that receives the data.
+# Apps/MacShared is the pairing, receiving, relay and storage code and the Settings panes.
+# It also compiles Apps/Shared, with the iPhone app.
+targets:
+  # Tests for the Mac apps' own logic. They compile the files they check instead of launching an app,
+  # which would open the Keychain and the network. Run with:
+  # xcodebuild test -project HealthPane.xcodeproj -scheme HealthPaneMacTests -destination 'platform=macOS'
+  HealthPaneMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Apps/MacTests
+      - path: Apps/MacShared/StorageUsage.swift
+      - path: Apps/MacShared/DataLocation.swift
+      - path: Apps/Receiver/ReceiverStatus.swift
+      - path: Apps/Shared/DayAndTime.swift
+    dependencies:
+      - package: HealthPaneKit
+        product: HealthPaneStore
+      - package: HealthPaneKit
+        product: HealthPaneSync
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).HealthPane.MacTests
+        GENERATE_INFOPLIST_FILE: YES
+
+  # HealthPane Receiver: pairs with the iPhone and keeps what it sends, without the dashboard. Apps/Receiver is its
+  # window; the rest is Apps/MacShared.
+  HealthPaneReceiver:
+    type: application
+    platform: macOS
+    sources:
+      - path: Apps/Receiver
+      - path: Apps/MacShared
+      - path: Apps/Shared
+      - path: Apps/AppIcon/HealthPane.icon
+        type: file
+        buildPhase: resources
+    dependencies:
+      - package: HealthPaneKit
+        product: HealthPaneSync
+      - package: HealthPaneKit
+        product: HealthPaneSecurity
+      - package: HealthPaneKit
+        product: HealthPaneStore
+    entitlements:
+      path: Apps/Receiver/HealthPaneReceiver.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # Listens for the iPhone on the local network.
+        com.apple.security.network.server: true
+        com.apple.security.network.client: true
+        # Grants access only to user-selected paths (diagnostics export and custom Storage folder),
+        # persisted across launches via security-scoped bookmarks.
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.files.bookmarks.app-scope: true
+        # Writes the iCloud record that wakes the iPhone (docs/wake.md), in the container the iPhone app watches.
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [iCloud.$(BUNDLE_ID_PREFIX).HealthPane]
+    info:
+      path: Apps/Receiver/Info.plist
+      properties:
+        CFBundleDisplayName: HealthPane Receiver
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        NSBonjourServices: [_healthpane._tcp]
+        NSLocalNetworkUsageDescription: HealthPane Receiver listens on your local network so your iPhone can send your Health data straight to this Mac, and copies your history from your other Macs there.
+        # Allows a relay on this Mac or the local network over plain http, for testing. Real relays use https.
+        NSAppTransportSecurity: {NSAllowsLocalNetworking: true}
+        # The name its Keychain items and its data folder go under (Keychain.service, MacModel.folder). Without it
+        # this app would open HealthPane for Mac's device keys and answer the iPhone as that Mac.
+        HealthPaneKeychainService: HealthPane Receiver
+        HealthPaneCloudContainer: iCloud.$(BUNDLE_ID_PREFIX).HealthPane
+    # The same build stamp as the other apps, shown in Settings › Storage and in the diagnostics log.
+    postBuildScripts:
+      - name: Stamp the build
+        basedOnDependencyAnalysis: false
+        outputFiles: [$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/build-stamp.txt]
+        script: date +%m%d.%H%M > "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/build-stamp.txt"
+    settings:
+      base:
+        PRODUCT_NAME: HealthPane Receiver
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).HealthPane.Receiver
+        ASSETCATALOG_COMPILER_APPICON_NAME: HealthPane
+
+  # The iPhone app: reads Health data and sends it to the paired Mac.
+  HealthPanePhone:
+    type: application
+    platform: iOS
+    sources:
+      - path: Apps/iPhone
+      - path: Apps/Shared
+      - path: Apps/SyncActivity
+      - path: Apps/AppIcon/HealthPane.icon
+        type: file
+        buildPhase: resources
+    dependencies:
+      - package: HealthPaneKit
+        product: HealthPaneSync
+      - package: HealthPaneKit
+        product: HealthPaneSecurity
+      - target: HealthPaneLiveActivity
+    entitlements:
+      path: Apps/iPhone/HealthPane.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        # Lets HealthKit wake the app in the background when new Health data is saved.
+        com.apple.developer.healthkit.background-delivery: true
+        # Silent pushes that wake the app to sync when HealthPane opens on the Mac, from CloudKit and from
+        # the relay (docs/wake.md). Xcode signs TestFlight and App Store builds with `production` instead.
+        aps-environment: development
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [iCloud.$(BUNDLE_ID_PREFIX).HealthPane]
+    info:
+      path: Apps/iPhone/Info.plist
+      properties:
+        CFBundleDisplayName: HealthPane
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        NSHealthShareUsageDescription: HealthPane reads your Health data to send it, encrypted, to your Mac. It never writes to Health.
+        NSCameraUsageDescription: HealthPane uses the camera to scan the pairing code shown on your Mac.
+        NSLocalNetworkUsageDescription: HealthPane sends your Health data straight to your Mac over your local network.
+        NSAppTransportSecurity: {NSAllowsLocalNetworking: true}
+        # The iCloud container the apps wake each other through (docs/wake.md). The entitlement above grants it;
+        # this is where the code reads its name, since iOS lets no app read its own entitlements.
+        HealthPaneCloudContainer: iCloud.$(BUNDLE_ID_PREFIX).HealthPane
+        NSBonjourServices: [_healthpane._tcp]
+        CFBundleURLTypes:
+          - CFBundleURLName: $(BUNDLE_ID_PREFIX).HealthPane.pair
+            CFBundleURLSchemes: [healthpane]
+        UILaunchScreen: {}
+        # `fetch`: a periodic background refresh (BGAppRefreshTask), so the iPhone also sends on a schedule
+        # when no new Health data wakes it, and retries anything left in the outbox.
+        # `remote-notification`: silent pushes from CloudKit and the relay wake it when the Mac app opens.
+        UIBackgroundModes: [fetch, remote-notification]
+        # `refresh`: periodic background refresh. `sync.*`: iOS 26 continued-processing task for keeping
+        # a user-initiated sync running in the background (docs/background-sync.md). Requires wildcard syntax;
+        # submitted as the bundle ID followed by `.sync.health`.
+        BGTaskSchedulerPermittedIdentifiers: [$(BUNDLE_ID_PREFIX).HealthPane.iPhone.refresh, $(BUNDLE_ID_PREFIX).HealthPane.iPhone.sync.*]
+        # Displays user-initiated sync progress on the Lock Screen and Dynamic Island.
+        NSSupportsLiveActivities: true
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    # Embeds a per-build timestamp (MMdd.HHmm) shown beside the version in Settings and diagnostics
+    # logs so development builds sharing a marketing version remain distinguishable.
+    postBuildScripts:
+      - name: Stamp the build
+        basedOnDependencyAnalysis: false
+        outputFiles: [$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/build-stamp.txt]
+        script: date +%m%d.%H%M > "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/build-stamp.txt"
+    settings:
+      base:
+        PRODUCT_NAME: HealthPane
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).HealthPane.iPhone
+        ASSETCATALOG_COMPILER_APPICON_NAME: HealthPane
+        TARGETED_DEVICE_FAMILY: "1"
+
+  # The iPhone's widget extension. It only draws the sync's Live Activity, from the `SyncSnapshot` the app
+  # sends it; it reads no Health data and has no network of its own.
+  HealthPaneLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Apps/LiveActivity
+      - path: Apps/SyncActivity
+      - path: Apps/Shared
+    dependencies:
+      - package: HealthPaneKit
+        product: HealthPaneSync
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Apps/LiveActivity/Info.plist
+      properties:
+        CFBundleDisplayName: HealthPane
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: HealthPaneLiveActivity
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).HealthPane.iPhone.LiveActivity
+        TARGETED_DEVICE_FAMILY: "1"

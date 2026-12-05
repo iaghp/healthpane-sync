@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+build/
+
+# Secrets for the relay (setup token, tunnel token). Never commit them.
+.env
+# Apple push keys for the relay. They belong in Relay/secrets/ on the relay's machine only.
+Relay/secrets/
+*.p8

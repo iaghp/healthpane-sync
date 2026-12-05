@@ -1,0 +1,33 @@
+# The relay behind a Cloudflare Tunnel: no open ports and no certificate to manage, on any machine
+# with Docker, even one at home. See "Cloudflare Tunnel" in docs/self-hosting.md.
+# Start with: docker compose -f compose.cloudflare.yaml up -d
+services:
+  relay:
+    build:
+      context: ..
+      dockerfile: Relay/Dockerfile
+    environment:
+      RELAY_SETUP_TOKEN: ${RELAY_SETUP_TOKEN:?Set RELAY_SETUP_TOKEN in .env}
+      # Optional: an Apple push key, so a Mac can wake the iPhone. See "Waking the iPhone" in docs/self-hosting.md.
+      # The key goes in Relay/secrets/ (ignored by git); in .env, RELAY_APNS_KEY_FILE=/run/secrets/<its file name>.
+      RELAY_APNS_KEY_FILE: ${RELAY_APNS_KEY_FILE:-}
+      RELAY_APNS_KEY_ID: ${RELAY_APNS_KEY_ID:-}
+      RELAY_APNS_TEAM_ID: ${RELAY_APNS_TEAM_ID:-}
+      RELAY_APNS_TOPIC: ${RELAY_APNS_TOPIC:-}
+    volumes:
+      - relay-data:/data
+      # Read-only, and never in the image. Docker creates the folder if it doesn't exist; empty is fine.
+      - ./secrets:/run/secrets:ro
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env}
+    depends_on:
+      - relay
+    restart: unless-stopped
+
+volumes:
+  relay-data:

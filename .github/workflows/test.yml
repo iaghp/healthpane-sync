@@ -1,0 +1,31 @@
+name: Tests
+
+# Triggered manually from the Actions tab, by someone who can write to the repository.
+on:
+  workflow_dispatch:
+
+jobs:
+  swift:
+    # Xcode 27: the package uses HealthKit's iOS 27 API for per-type history start dates chosen by the user.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test on macOS
+        working-directory: HealthPaneKit
+        run: swift test
+      - name: Build for iOS Simulator (compiles the HealthKit and CloudKit code)
+        working-directory: HealthPaneKit
+        run: xcodebuild build -scheme HealthPaneKit-Package -destination 'generic/platform=iOS Simulator' -quiet
+
+  linux:
+    # The relay server will run on Linux, so the shared code must build there too.
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SQLite headers and time zones
+        # The tests use named time zones (America/New_York), and the container has no zone database.
+        run: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y libsqlite3-dev tzdata
+      - name: Test on Linux
+        working-directory: HealthPaneKit
+        run: swift test
