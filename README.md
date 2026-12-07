@@ -4,7 +4,19 @@ HealthPane sends the data in the Health app on your iPhone to your Mac, end-to-e
 
 This repository is the sync: the iPhone app, a Mac app that receives, the Swift package they share, and an optional relay you host yourself. HealthPane for Mac, the dashboard that draws the data, is a separate app and isn't here.
 
+<p align="center">
+  <img src="images/iphone.png" alt="The iPhone app after a sync: Synced, now, with Health data up to today and a Sync now button" height="460">
+  &nbsp;&nbsp;&nbsp;
+  <img src="images/mac-receiver.png" alt="HealthPane Receiver on the Mac: what it received, the data categories it holds and the batches that arrived this session" height="460">
+  <br>
+  <sub>The iPhone app and HealthPane Receiver, both showing demo data.</sub>
+</p>
+
 ## How it works
+
+<p align="center">
+  <img src="images/how-the-sync-works.png" alt="The sync step by step: the iPhone reads the latest changes in Apple Health; each batch is sealed, encrypted with ChaCha20-Poly1305 and signed with P-256 ECDSA; it goes straight to the Mac over Wi-Fi, or waits on your own relay, which can't open it; the Mac opens and checks it, stores it in SQLite and sends a signed receipt, and only then does the iPhone say Synced" width="540">
+</p>
 
 1. You pair the iPhone with the Mac by scanning a code on the Mac's screen. What each device trusts comes from that code, not from the network.
 2. The iPhone reads what changed in Health and sends it as small numbered batches. Each is sealed in an encrypted, signed envelope that only your paired devices can open.
