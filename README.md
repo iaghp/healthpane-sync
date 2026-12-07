@@ -99,7 +99,7 @@ See [SECURITY.md](SECURITY.md).
 
 ## Status
 
-Early development, maintained by one person. It isn't on the App Store.
+Early development, maintained by one person.
 
 ## License
 
